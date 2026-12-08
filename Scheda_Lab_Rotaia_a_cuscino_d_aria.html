@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scheda Lab · Rotaia a cuscino d’aria</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef3f9;--card:#fff;--ink:#1d2a3a;--mut:#5b6b80;--acc:#2b86c5;--acc2:#e8f3fb;--ok:#1e9e5a;--ko:#d6453d;--line:#d5dfeb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1722;--card:#18232f;--ink:#e6edf5;--mut:#95a6ba;--acc:#4aa8e8;--acc2:#1c3347;--ok:#3cc47c;--ko:#f06b62;--line:#2b3b4d}}
+:root[data-theme="dark"]{--bg:#0f1722;--card:#18232f;--ink:#e6edf5;--mut:#95a6ba;--acc:#4aa8e8;--acc2:#1c3347;--ok:#3cc47c;--ko:#f06b62;--line:#2b3b4d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;line-height:1.5}
+header{background:linear-gradient(120deg,#1b6fa8,#4aa8e8);color:#fff;padding:26px 20px 22px;text-align:center}
+header h1{margin:0;font-size:clamp(1.5rem,4vw,2.2rem)}header p{margin:4px 0 0;opacity:.9}
+.badge{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;padding:2px 14px;font-weight:700;letter-spacing:2px;margin-bottom:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px 12px 4px;max-width:1000px;margin:auto}
+nav button{border:2px solid var(--acc);background:var(--card);color:var(--acc);border-radius:24px;padding:8px 16px;font-weight:600;cursor:pointer;font-size:.95rem}
+nav button.on{background:var(--acc);color:#fff}
+main{max-width:1000px;margin:auto;padding:10px 14px 40px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+h2{margin:0 0 8px;color:var(--acc);font-size:1.25rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.formula{background:var(--acc2);border-left:4px solid var(--acc);padding:8px 12px;border-radius:8px;font-family:Georgia,serif;font-size:1.05rem;margin:8px 0}
+canvas{width:100%;max-width:100%;border-radius:12px;background:var(--acc2);display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:10px 0}
+.ctl label{font-size:.9rem;color:var(--mut);display:block}.ctl input[type=range]{width:200px;accent-color:var(--acc)}
+.ctl b{color:var(--ink)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 18px;font-weight:700;cursor:pointer;font-size:.95rem}
+.btn.sec{background:transparent;color:var(--acc);border:2px solid var(--acc)}.btn:disabled{opacity:.5;cursor:default}
+.info{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.info span{background:var(--acc2);border-radius:8px;padding:4px 10px;font-size:.9rem}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem;text-align:center}
+th{background:var(--acc);color:#fff;padding:6px 8px}td{padding:5px 8px;border-bottom:1px solid var(--line)}
+.sum{margin-top:8px;font-weight:600;color:var(--ok)}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.q p{margin:0 0 8px;font-weight:600}.q label{display:block;margin:3px 0;cursor:pointer}
+.q input[type=text]{width:110px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.fb{margin-top:6px;font-size:.92rem}.fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
+.score{float:right;background:var(--acc);color:#fff;border-radius:16px;padding:2px 12px;font-size:.9rem}
+ul{margin:4px 0;padding-left:20px}small{color:var(--mut)}
+</style></head><body>
+<header><div class="badge">SCHEDA LAB</div><h1>Dalla rotaia a cuscino d’aria alle leggi della dinamica</h1>
+<p>Misura, elabora, verifica: moto rettilineo, accelerazione e secondo principio</p></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+const g=9.8,S=480,OX=110,H=0.25;
+const LABS={
+mru:{name:"1 · Moto rettilineo uniforme",goal:["Misurare la velocità di un corpo in moto rettilineo uniforme","Verificare la proporzionalità diretta tra spazio percorso e tempo","Tracciare la retta Δs–Δt"],
+ theory:["v = Δs / Δt","Δx(v) = (Δx(Δs)/Δs + Δx(Δt)/Δt) · v"],
+ how:"Il piattello (in rosso) blocca i pesetti dopo 25 cm: da lì il carrello non ha più spinta e va a velocità costante. Sposta la 2ª fotocellula e premi Avvia: il timer misura Δt tra le due fotocellule.",
+ cols:["Δs (m)","Δt (s)","v = Δs/Δt (m/s)","Δv (m/s)"],xl:"Δt (s)",yl:"Δs (m)"},
+mrua:{name:"2 · Moto uniformemente accelerato",goal:["Misurare l’accelerazione di un carrello","Verificare la proporzionalità quadratica tra spazio e tempo","Costruire il grafico (Δs; t²) e ricavare a dalla pendenza"],
+ theory:["Δs = ½ · a · t²","a = 2·Δs / t²","Δx(a) = (Δx(Δs)/Δs + 2·Δx(t)/t) · a"],
+ how:"Qui non c’è il piattello: i pesetti trascinano il carrello per tutto il percorso. La 1ª fotocellula fa partire il timer appena il carrello è lasciato libero (v₀ = 0). Varia Δs e ripeti.",
+ cols:["Δs (m)","t (s)","t² (s²)","a = 2Δs/t² (m/s²)"],xl:"t² (s²)",yl:"Δs (m)"},
+fa:{name:"3 · 2° principio: F e a",goal:["Verificare che F/a (= massa del sistema) resta costante","Verificare che il grafico a–F è una retta per l’origine"],
+ theory:["F = m · a","m = F / a","Δx(m) = (Δx(F)/F + Δx(a)/a) · m"],
+ how:"Δs è fissata a 0,800 m. Sposta i pesetti uno alla volta dal carrello al portapesi: la massa totale del sistema resta costante, cambia solo la forza F = m·g applicata.",
+ cols:["F (N)","t (s)","a = 2Δs/t² (m/s²)","m = F/a (kg)"],xl:"F (N)",yl:"a (m/s²)"},
+ma:{name:"4 · 2° principio: m e a",goal:["Verificare la proporzionalità inversa tra massa e accelerazione","Controllare che m·a resti costante e uguale a F","Tracciare il ramo di iperbole (m, a)"],
+ theory:["a = F / m","m · a = F  (costante)","Δx(m·a) = (Δx(m)/m + Δx(Δs)/Δs + 2·Δx(t)/t) · (m·a)"],
+ how:"La forza resta fissa (F = 0,294 N, pesetti sul portapesi). Aggiungi masse da 25 g sul carrello e misura come cambia l’accelerazione. La massa m è quella dell’intero sistema.",
+ cols:["m (kg)","t (s)","a = 2Δs/t² (m/s²)","m·a (N)"],xl:"m (kg)",yl:"a (m/s²)"}};
+const QS={
+mru:[
+{t:"Un carrello percorre Δs = 0,200 m in Δt = 0,35 s. Calcola la velocità (m/s).",a:0.57,tol:0.01,e:"v = 0,200 / 0,35 = 0,571 ≈ 0,57 m/s"},
+{t:"Nel grafico spazio–tempo di un moto rettilineo uniforme, i punti stanno su…",o:["una parabola","una retta passante per l’origine","una retta orizzontale","un ramo di iperbole"],a:1,e:"Δs e Δt sono direttamente proporzionali: il rapporto (la velocità) è costante."},
+{t:"A che serve il piattello sulla rotaia?",o:["A frenare il carrello","A bloccare i pesetti, così il carrello non subisce più spinta","A far partire il timer","A ridurre l’attrito"],a:1,e:"Senza forza risultante, la velocità smette di aumentare e resta costante."},
+{t:"Con v = 0,57 m/s, quanto tempo (s) impiega il carrello a percorrere 0,40 m?",a:0.70,tol:0.02,e:"Δt = Δs/v = 0,40/0,57 ≈ 0,70 s"},
+{t:"Misure ripetute: 0,35 s, 0,39 s, 0,37 s. Qual è l’errore massimo (s)?",a:0.02,tol:0.003,e:"Δx = (0,39 − 0,35)/2 = 0,02 s (valore medio 0,37 s)."},
+{t:"Δs = (0,200 ± 0,002) m, Δt = (0,35 ± 0,01) s, v = 0,57 m/s. Calcola l’incertezza Δx(v) in m/s.",a:0.03,tol:0.005,e:"εr = 0,002/0,200 + 0,01/0,35 ≈ 0,0386; Δx(v) = 0,0386·0,571 ≈ 0,02–0,03 m/s."}],
+mrua:[
+{t:"Δs = 0,200 m e t = 0,77 s. Calcola l’accelerazione a = 2Δs/t² (m/s²).",a:0.67,tol:0.02,e:"a = 0,400 / 0,5929 = 0,675 ≈ 0,67 m/s²"},
+{t:"Se nel grafico (Δs; t²) i punti stanno su una retta per l’origine, allora…",o:["la velocità è costante","lo spazio è proporzionale al quadrato del tempo: a è costante","lo spazio è inversamente proporzionale al tempo","l’accelerazione cresce nel tempo"],a:1,e:"Δs = ½at²: la pendenza della retta è a/2."},
+{t:"Se t = 0,77 s, quanto vale t² (s²)?",a:0.59,tol:0.01,e:"0,77 · 0,77 = 0,5929 ≈ 0,59 s²"},
+{t:"Un carrello con a = 0,67 m/s² parte da fermo. Che spazio (m) percorre in 2,0 s?",a:1.34,tol:0.03,e:"Δs = ½ · 0,67 · 2,0² = 1,34 m"},
+{t:"Perché nella formula compare Δs e non soltanto s?",o:["Perché la 1ª fotocellula è in s₀ ≠ 0: conta lo spazio effettivamente percorso","Perché s è sempre zero","Per correggere l’errore del timer","Perché il carrello ha velocità iniziale"],a:0,e:"Δs = s − s₀ è la distanza tra le due fotocellule."},
+{t:"Quattro misure di a: 0,67 / 0,66 / 0,63 / 0,63 m/s². Qual è il valore medio (m/s²)?",a:0.65,tol:0.005,e:"(0,67+0,66+0,63+0,63)/4 = 0,6475 ≈ 0,65 m/s² (errore max 0,02)."}],
+fa:[
+{t:"F = 0,10 N e a = 0,282 m/s². Calcola la massa del sistema m = F/a (kg).",a:0.35,tol:0.01,e:"m = 0,10/0,282 = 0,3546 ≈ 0,35 kg"},
+{t:"Perché i pesetti vengono spostati dal carrello al portapesi, anziché presi dall’esterno?",o:["Per ridurre l’attrito","Per mantenere costante la massa totale del sistema","Per far durare di più la prova","Per azzerare il timer"],a:1,e:"Se la massa cambia non si studia più solo l’effetto della forza."},
+{t:"Il grafico a–F che conferma il 2° principio è…",o:["un ramo di iperbole","una retta orizzontale","una retta passante per l’origine","una parabola"],a:2,e:"a = F/m con m costante: a è direttamente proporzionale a F."},
+{t:"Con m = 0,35 kg e F = 0,30 N, quanto vale a (m/s²)?",a:0.857,tol:0.02,e:"a = F/m = 0,30/0,35 ≈ 0,86 m/s²"},
+{t:"Se F raddoppia con m costante, l’accelerazione…",o:["dimezza","resta uguale","raddoppia","quadruplica"],a:2,e:"a = F/m: proporzionalità diretta."},
+{t:"F = (0,10 ± 0,01) N, a = (0,282 ± 0,003) m/s², m = 0,3546 kg. Calcola Δx(m) (kg).",a:0.039,tol:0.004,e:"Δx(m) = (0,01/0,10 + 0,003/0,282)·0,3546 ≈ 0,039 ≈ 0,04 kg"}],
+ma:[
+{t:"Δs = 0,800 m, t = 1,20 s. Calcola a = 2Δs/t² (m/s²).",a:1.11,tol:0.01,e:"a = 1,600/1,44 = 1,11 m/s²"},
+{t:"Con m = 0,225 kg e a = 1,11 m/s², quanto vale m·a (N)?",a:0.25,tol:0.003,e:"0,225 · 1,11 = 0,250 N: molto vicino alla forza misurata col dinamometro."},
+{t:"Massa e accelerazione (con F costante) sono…",o:["direttamente proporzionali","inversamente proporzionali","legate da una relazione quadratica","indipendenti"],a:1,e:"a = F/m: il prodotto m·a resta costante."},
+{t:"Se la massa del sistema raddoppia (F costante), l’accelerazione…",o:["raddoppia","resta uguale","dimezza","diventa un quarto"],a:2,e:"a ∝ 1/m."},
+{t:"F = 0,25 N e m = 0,50 kg. Quanto vale a (m/s²)?",a:0.5,tol:0.01,e:"a = 0,25/0,50 = 0,50 m/s²"},
+{t:"Il grafico (m, a) ha la forma di…",o:["una retta per l’origine","un ramo di iperbole","una circonferenza","una retta orizzontale"],a:1,e:"a = F/m è un’iperbole equilatera (nel primo quadrante)."}]};
+const st={lab:"mru",n:2,add:0,p2:1.0,recs:{mru:[],mrua:[],fa:[],ma:[]},d:0,t:0,run:false,tm:0,done:{mru:{},mrua:{},fa:{},ma:{}}};
+const $=id=>document.getElementById(id);
+const fmt=(x,k)=>x.toFixed(k).replace(".",",");
+function sys(){const l=st.lab;let mh,M;if(l==="ma"){mh=0.03;M=0.28+st.add}else{mh=0.01+0.01*st.n;M=0.32}return{F:mh*g,M,a:mh*g/M}}
+const plate=()=>st.lab==="mru";
+const P1=()=>plate()?0.5:0;
+const P2=()=>(st.lab==="mru"||st.lab==="mrua")?st.p2:0.8;
+function tAt(d){const {a}=sys();if(plate()&&d>H){const v=Math.sqrt(2*a*H);return Math.sqrt(2*H/a)+(d-H)/v}return Math.sqrt(2*d/a)}
+function dAt(t){const {a}=sys();if(plate()){const tp=Math.sqrt(2*H/a);if(t>tp)return H+Math.sqrt(2*a*H)*(t-tp)}return .5*a*t*t}
+/* UI */
+function build(){
+ $("nav").innerHTML=Object.keys(LABS).map(k=>`<button data-k="${k}" class="${k===st.lab?"on":""}">${LABS[k].name}</button>`).join("");
+ $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{st.lab=b.dataset.k;if(st.lab==="mru"&&st.p2<0.7)st.p2=1;if(st.lab==="mrua"&&st.p2>1.2)st.p2=0.6;st.d=0;st.t=0;build()});
+ const L=LABS[st.lab],l=st.lab;
+ let ctl="";
+ if(l==="ma")ctl+=`<div><label>Massa aggiunta sul carrello: <b id="vAdd">${Math.round(st.add*1000)} g</b></label><input type="range" id="sAdd" min="0" max="0.15" step="0.025" value="${st.add}"></div>`;
+ else ctl+=`<div><label>Pesetti sul portapesi: <b id="vN">${st.n}</b> (altri sul carrello)</label><input type="range" id="sN" min="1" max="6" step="1" value="${st.n}"></div>`;
+ if(l==="mru")ctl+=`<div><label>Posizione 2ª fotocellula: <b id="vP">${fmt(st.p2,2)} m</b></label><input type="range" id="sP" min="0.7" max="1.3" step="0.05" value="${st.p2}"></div>`;
+ if(l==="mrua")ctl+=`<div><label>Posizione 2ª fotocellula: <b id="vP">${fmt(st.p2,2)} m</b></label><input type="range" id="sP" min="0.2" max="1.2" step="0.1" value="${st.p2}"></div>`;
+ $("main").innerHTML=`
+ <section class="card"><h2>Obiettivi e teoria</h2><div class="grid2"><div><b>Obiettivi</b><ul>${L.goal.map(x=>`<li>${x}</li>`).join("")}</ul></div><div><b>Formule</b>${L.theory.map(x=>`<div class="formula">${x}</div>`).join("")}</div></div></section>
+ <section class="card"><h2>Laboratorio virtuale</h2><p>${L.how}</p>
+ <canvas id="cv" width="900" height="250"></canvas>
+ <div class="ctl">${ctl}<button class="btn" id="go">▶ Avvia misura</button><button class="btn sec" id="clr">Cancella dati</button></div>
+ <div class="info" id="info"></div>
+ <small>Sensibilità: timer ±0,01 s · asta millimetrata ±0,001 m (quindi Δx(Δs) = 0,002 m)</small></section>
+ <section class="card"><h2>Raccolta dati ed elaborazione</h2><div class="grid2"><div class="tw"><table id="tb"></table><div class="sum" id="sm"></div></div><canvas id="gr" width="460" height="290"></canvas></div></section>
+ <section class="card"><h2>Esercizi e domande <span class="score" id="sc"></span></h2><div id="qs"></div></section>`;
+ const sN=$("sN");if(sN)sN.oninput=()=>{st.n=+sN.value;$("vN").textContent=st.n;st.d=0;upd()};
+ const sA=$("sAdd");if(sA)sA.oninput=()=>{st.add=+sA.value;$("vAdd").textContent=Math.round(st.add*1000)+" g";st.d=0;upd()};
+ const sP=$("sP");if(sP)sP.oninput=()=>{st.p2=+sP.value;$("vP").textContent=fmt(st.p2,2)+" m";st.d=0;upd()};
+ $("go").onclick=run;$("clr").onclick=()=>{st.recs[st.lab]=[];upd()};
+ upd();questions();
+}
+function upd(){
+ const s=sys();$("info").innerHTML=`<span>Forza F = <b>${fmt(s.F,3)} N</b></span><span>Massa sistema m = <b>${fmt(s.M,3)} kg</b></span><span>Δs = <b>${fmt(P2()-P1(),3)} m</b></span>`;
+ draw();table();graph();
+}
+/* canvas */
+function draw(){
+ const c=$("cv"),x=c.getContext("2d"),css=getComputedStyle(document.documentElement);const ink=css.getPropertyValue("--ink"),acc=css.getPropertyValue("--acc");
+ x.clearRect(0,0,900,250);const ty=150,d=st.d,l=st.lab;
+ // rail
+ x.fillStyle="#9fb4c8";x.fillRect(40,ty,810,18);x.fillStyle="#6f8aa5";x.fillRect(40,ty+18,810,5);
+ for(let i=0;i<=15;i++){const px=OX+i*0.1*S;x.fillStyle=ink;x.fillRect(px,ty+18,1,i%5?5:9);if(i%5==0){x.font="10px sans-serif";x.fillText(fmt(i*0.1,1)+" m",px-10,ty+42)}}
+ x.fillStyle="#6f8aa5";[120,430,740].forEach(px=>x.fillRect(px,ty+23,10,50));
+ // air jets
+ if(!st.run&&st.d===0){}else{x.fillStyle="rgba(120,200,255,.5)";for(let i=0;i<12;i++)x.fillRect(OX+d*S-60+i*5,ty-3,2,3)}
+ // photocells
+ [[P1(),"1"],[P2(),"2"]].forEach(([p,n])=>{const px=OX+p*S;x.fillStyle="#333";x.fillRect(px-5,ty-70,10,70);x.fillStyle="#ff5a4f";x.fillRect(px-2,ty-60,4,6);x.fillStyle=ink;x.font="bold 12px sans-serif";x.fillText("F"+n,px-8,ty-76)});
+ // timer
+ const tx=(OX+P1()*S+OX+P2()*S)/2;x.strokeStyle=ink;x.beginPath();x.moveTo(OX+P1()*S,ty-70);x.lineTo(OX+P1()*S,ty-95);x.lineTo(OX+P2()*S,ty-95);x.lineTo(OX+P2()*S,ty-70);x.stroke();
+ x.fillStyle="#12202e";x.fillRect(tx-38,ty-118,76,28);x.fillStyle="#6dff9c";x.font="bold 18px monospace";x.fillText(fmt(st.tm,2),tx-30,ty-98);
+ // plate
+ if(plate()){x.fillStyle="#d6453d";x.fillRect(870-10,215,36,6);x.fillStyle=ink;x.font="11px sans-serif";x.fillText("piattello",838,236)}
+ // pulley + hanger
+ x.fillStyle="#555";x.beginPath();x.arc(860,ty+6,10,0,7);x.fill();
+ const hy=ty+30+Math.min(d,plate()?H:1.2)*(plate()?150:70);
+ const front=OX+d*S;
+ x.strokeStyle=ink;x.lineWidth=1.5;x.beginPath();x.moveTo(front,ty-12);x.lineTo(870,ty-12+0);x.lineTo(870,ty+6);x.moveTo(870,ty+6);x.lineTo(870,hy);x.stroke();x.lineWidth=1;
+ const nh=l==="ma"?3:st.n;x.fillStyle="#e0a31a";x.fillRect(860,hy,20,6);for(let i=0;i<nh;i++){x.fillStyle="#c8c8d4";x.fillRect(861,hy-5-i*5,18,4)}
+ // cart
+ x.fillStyle="#2b86c5";x.fillRect(front-62,ty-26,62,24);x.fillStyle="#1a5a8a";x.fillRect(front-72,ty-14,10,12);
+ const nc=l==="ma"?Math.round(st.add/0.025):6-st.n;
+ if(l!=="ma")for(let i=0;i<nc;i++){x.fillStyle="#c8c8d4";x.fillRect(front-58+i*9,ty-34,8,8)}else for(let i=0;i<nc;i++){x.fillStyle="#f2c94c";x.fillRect(front-58+i*9,ty-34,8,8)}
+ x.fillStyle=ink;x.font="11px sans-serif";x.fillText("carrello",front-50,ty-8);
+}
+/* run */
+function gauss(){return(Math.random()+Math.random()+Math.random()-1.5)*0.006}
+function run(){
+ if(st.run)return;const t1=tAt(P1()),t2=tAt(P2());st.run=true;$("go").disabled=true;st.tm=0;
+ const t0=performance.now();
+ (function f(now){const t=(now-t0)/1000;st.t=t;st.d=dAt(t);st.tm=Math.max(0,Math.min(t,t2)-t1);draw();
+  if(t<t2+0.6)requestAnimationFrame(f);else{
+   const meas=Math.max(0.01,Math.round((t2-t1+gauss())/0.01)*0.01),s=sys(),ds=P2()-P1();
+   st.tm=meas;st.recs[st.lab].push({F:s.F,m:s.M,ds,t:meas});st.run=false;st.d=0;$("go").disabled=false;upd()}
+ })(t0);
+}
+/* table */
+function rows(){const l=st.lab;return st.recs[l].map(r=>{const a=2*r.ds/(r.t*r.t);
+ if(l==="mru")return{c:[fmt(r.ds,3),fmt(r.t,2),fmt(r.ds/r.t,2),fmt((0.002/r.ds+0.01/r.t)*r.ds/r.t,2)],x:r.t,y:r.ds,v:r.ds/r.t};
+ if(l==="mrua")return{c:[fmt(r.ds,3),fmt(r.t,2),fmt(r.t*r.t,2),fmt(a,2)],x:r.t*r.t,y:r.ds,v:a};
+ if(l==="fa")return{c:[fmt(r.F,3),fmt(r.t,2),fmt(a,3),fmt(r.F/a,3)],x:r.F,y:a,v:r.F/a};
+ return{c:[fmt(r.m,3),fmt(r.t,2),fmt(a,3),fmt(r.m*a,3)],x:r.m,y:a,v:r.m*a}})}
+function table(){const R=rows(),L=LABS[st.lab];
+ $("tb").innerHTML="<tr><th>#</th>"+L.cols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+R.map((r,i)=>`<tr><td>${i+1}</td>${r.c.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")||"";
+ if(!R.length){$("sm").textContent="Nessuna misura: premi “Avvia misura”.";$("sm").style.color="var(--mut)";return}
+ $("sm").style.color="";const vs=R.map(r=>r.v),mean=vs.reduce((a,b)=>a+b)/vs.length,err=(Math.max(...vs)-Math.min(...vs))/2;
+ const nm={mru:"v",mrua:"a",fa:"m",ma:"m·a"}[st.lab],u={mru:"m/s",mrua:"m/s²",fa:"kg",ma:"N"}[st.lab];
+ $("sm").innerHTML=`${nm} = (${fmt(mean,3)} ± ${fmt(err,3)}) ${u} <small>(valore medio ± errore massimo su ${R.length} misure)</small>`+(st.lab==="ma"?`<br><small>Confronta con F = ${fmt(sys().F,3)} N misurata col dinamometro</small>`:"");}
+function graph(){
+ const c=$("gr"),x=c.getContext("2d"),css=getComputedStyle(document.documentElement),ink=css.getPropertyValue("--ink"),mut=css.getPropertyValue("--mut"),acc=css.getPropertyValue("--acc");
+ const W=460,Hh=290,m=46;x.clearRect(0,0,W,Hh);const R=rows(),L=LABS[st.lab];
+ const mx=Math.max(...R.map(r=>r.x),0.1)*1.2||1,my=Math.max(...R.map(r=>r.y),0.1)*1.2||1;
+ const X=v=>m+v/mx*(W-m-14),Y=v=>Hh-m-v/my*(Hh-m-14);
+ x.strokeStyle=mut;x.fillStyle=mut;x.font="10px sans-serif";x.lineWidth=.5;
+ for(let i=0;i<=5;i++){const gx=X(mx*i/5),gy=Y(my*i/5);x.beginPath();x.moveTo(gx,Y(0));x.lineTo(gx,Y(my));x.moveTo(X(0),gy);x.lineTo(X(mx),gy);x.stroke();x.fillText((mx*i/5).toFixed(2),gx-10,Hh-m+14);x.fillText((my*i/5).toFixed(2),4,gy+3)}
+ x.strokeStyle=ink;x.lineWidth=1.5;x.beginPath();x.moveTo(X(0),Y(my));x.lineTo(X(0),Y(0));x.lineTo(X(mx),Y(0));x.stroke();
+ x.fillStyle=ink;x.font="bold 11px sans-serif";x.fillText(L.xl,W-90,Hh-8);x.fillText(L.yl,6,12);
+ if(R.length>=1){x.strokeStyle="#d6453d";x.lineWidth=2;x.beginPath();
+  if(st.lab==="ma"){const k=R.reduce((a,r)=>a+r.v,0)/R.length;for(let i=0;i<=60;i++){const xv=mx*0.15+(mx*0.85)*i/60,yv=k/xv;if(yv<=my){i?x.lineTo(X(xv),Y(yv)):x.moveTo(X(xv),Y(yv))}}}
+  else{const k=R.reduce((a,r)=>a+r.x*r.y,0)/R.reduce((a,r)=>a+r.x*r.x,0);x.moveTo(X(0),Y(0));x.lineTo(X(mx),Y(Math.min(k*mx,my*5)))}x.stroke()}
+ R.forEach(r=>{x.fillStyle=acc;x.beginPath();x.arc(X(r.x),Y(r.y),5,0,7);x.fill()});}
+/* questions */
+function questions(){const l=st.lab,box=$("qs");box.innerHTML="";
+ QS[l].forEach((q,i)=>{const d=document.createElement("div");d.className="q";
+  d.innerHTML=`<p>${i+1}. ${q.t}</p>`+(q.o?q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join(""):`<input type="text" inputmode="decimal" placeholder="risposta">`)+`<div><button class="btn sec" style="margin-top:8px;padding:5px 14px">Verifica</button></div><div class="fb"></div>`;
+  d.querySelector("button").onclick=()=>{let ok,got;
+   if(q.o){const r=d.querySelector("input:checked");if(!r)return;ok=+r.value===q.a}
+   else{got=parseFloat(d.querySelector("input").value.replace(",","."));if(isNaN(got))return;ok=Math.abs(got-q.a)<=q.tol}
+   const f=d.querySelector(".fb");f.className="fb "+(ok?"ok":"ko");f.textContent=(ok?"✔ Corretto! ":"✘ Non ancora. ")+q.e;st.done[l][i]=ok;score()};
+  box.appendChild(d)});score()}
+function score(){const l=st.lab;$("sc").textContent=Object.values(st.done[l]).filter(Boolean).length+" / "+QS[l].length}
+build();
+</script></body></html>

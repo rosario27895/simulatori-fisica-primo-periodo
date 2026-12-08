@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scheda Lab · Caduta libera con la G Ball</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef3f9;--card:#fff;--ink:#1d2a3a;--mut:#5b6b80;--acc:#2b86c5;--acc2:#e8f3fb;--ok:#1e9e5a;--ko:#d6453d;--line:#d5dfeb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1722;--card:#18232f;--ink:#e6edf5;--mut:#95a6ba;--acc:#4aa8e8;--acc2:#1c3347;--ok:#3cc47c;--ko:#f06b62;--line:#2b3b4d}}
+:root[data-theme="dark"]{--bg:#0f1722;--card:#18232f;--ink:#e6edf5;--mut:#95a6ba;--acc:#4aa8e8;--acc2:#1c3347;--ok:#3cc47c;--ko:#f06b62;--line:#2b3b4d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;line-height:1.5}
+header{background:linear-gradient(120deg,#1b6fa8,#4aa8e8);color:#fff;padding:26px 20px 22px;text-align:center}
+header h1{margin:0;font-size:clamp(1.5rem,4vw,2.2rem)}header p{margin:4px 0 0;opacity:.9}
+.badge{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;padding:2px 14px;font-weight:700;letter-spacing:2px;margin-bottom:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px 12px 4px;max-width:1000px;margin:auto}
+nav button{border:2px solid var(--acc);background:var(--card);color:var(--acc);border-radius:24px;padding:8px 16px;font-weight:600;cursor:pointer;font-size:.95rem}
+nav button.on{background:var(--acc);color:#fff}
+main{max-width:1000px;margin:auto;padding:10px 14px 40px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+h2{margin:0 0 8px;color:var(--acc);font-size:1.25rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.formula{background:var(--acc2);border-left:4px solid var(--acc);padding:8px 12px;border-radius:8px;font-family:Georgia,serif;font-size:1.05rem;margin:8px 0}
+canvas{width:100%;max-width:100%;border-radius:12px;background:var(--acc2);display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:10px 0}
+.ctl label{font-size:.9rem;color:var(--mut);display:block}.ctl input[type=range]{width:220px;accent-color:var(--acc)}
+.ctl b{color:var(--ink)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 18px;font-weight:700;cursor:pointer;font-size:.95rem}
+.btn.sec{background:transparent;color:var(--acc);border:2px solid var(--acc)}.btn:disabled{opacity:.5;cursor:default}
+.info{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.info span{background:var(--acc2);border-radius:8px;padding:4px 10px;font-size:.9rem}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;text-align:center}
+th{background:var(--acc);color:#fff;padding:6px 8px}td{padding:5px 8px;border-bottom:1px solid var(--line)}
+.sum{margin-top:10px;font-weight:600;color:var(--ok)}.sum small{display:block;font-weight:400}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.q p{margin:0 0 8px;font-weight:600}.q label{display:block;margin:3px 0;cursor:pointer}
+.q input[type=text]{width:110px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.fb{margin-top:6px;font-size:.92rem}.fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
+.score{float:right;background:var(--acc);color:#fff;border-radius:16px;padding:2px 12px;font-size:.9rem}
+ul{margin:4px 0;padding-left:20px}small{color:var(--mut)}
+</style></head><body>
+<header><div class="badge">SCHEDA LAB</div><h1>Caduta libera: misura di g con la G Ball</h1>
+<p>Determinazione di g, stima indiretta dell’altezza e valutazione delle incertezze</p></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+const GT=9.81,H0=300,SC=85,RX=200;
+const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)*0.006;
+const GP=Math.round((GT+gauss()*10)*100)/100,DGP=0.05,DH=0.002,DT=0.002;
+const TABS={
+p1:{name:"Parte 1 · Misura di g",goal:["Misurare g dalla relazione tra altezza di caduta e tempo","Confrontare il valore ottenuto con quello misurato con Phyphox","Stimare le incertezze e valutare la compatibilità"],
+ theory:["h = ½ · g · t²   →   g = 2h / t²","εg ≈ εh + 2·εt    Δg ≈ g · (εh + 2·εt)","Compatibili se  D = |gG − gP| ≤ ΔgG + ΔgP"],
+ how:"Scegli un’altezza di rilascio con lo slider (misurata con il metro) e premi Rilascia: la G Ball misura il tempo di caduta t. Ripeti a diverse altezze, ideali quelle più grandi: a parità di Δt, l’errore relativo sul tempo diminuisce.",
+ cols:["h (m)","t (s)","gG = 2h/t² (m/s²)","εh (%)","εt (%)","εg (%)","ΔgG (m/s²)"]},
+p2:{name:"Parte 2 · Altezza indiretta",goal:["Calcolare l’altezza hcalc usando g di Phyphox e il tempo della G Ball","Confrontare hcalc con l’altezza misurata col metro","Capire quale contributo pesa di più nell’incertezza"],
+ theory:["hcalc = ½ · gP · t²","εhcalc ≈ εgP + 2·εt    Δhcalc ≈ hcalc · (εgP + 2·εt)","Compatibili se  D = |hcalc − hmetro| ≤ Δhcalc + Δhmetro"],
+ how:"Rilascia la sfera da varie altezze: ogni prova fornisce hmetro (con il metro) e il tempo t. Il programma calcola hcalc = ½·gP·t² con il gP di Phyphox e verifica la compatibilità.",
+ cols:["hmetro (m)","t (s)","hcalc (m)","εhcalc (%)","Δhcalc (m)","D (m)","δh (%)","Compat."]},
+fin:{name:"Domande finali",goal:["Ripassare le ipotesi del modello di caduta libera","Interpretare incertezze e scarti"],theory:["v = g · t","h = ½ · g · t²","ε(t²) = 2 · εt"],how:""}};
+const QS={
+p1:[
+{t:"Una sfera cade da h = 1,50 m in t = 0,553 s. Calcola g = 2h/t² (m/s²).",a:9.81,tol:0.05,e:"g = 2·1,50 / 0,553² = 3,00 / 0,3058 ≈ 9,81 m/s²"},
+{t:"Con h = 1,50 m (Δh = 0,002 m) e t = 0,553 s (Δt = 0,002 s) calcola ΔgG in m/s², con g = 9,81 m/s².",a:0.08,tol:0.01,e:"εh = 0,0013; 2εt = 2·0,0036 = 0,0072; εg ≈ 0,0086; Δg = 9,81·0,0086 ≈ 0,08 m/s²."},
+{t:"Perché conviene usare altezze di caduta grandi (compatibilmente con la sicurezza)?",o:["Perché g aumenta con l’altezza","Perché un tempo di caduta maggiore riduce il peso relativo della stessa incertezza assoluta su t","Perché la resistenza dell’aria sparisce","Perché il metro diventa più preciso"],a:1,e:"εt = Δt/t diminuisce al crescere di t, e εt conta doppio nella formula di g."},
+{t:"gG = (9,81 ± 0,08) m/s² e gP = (9,79 ± 0,05) m/s². I valori sono compatibili secondo il criterio prudenziale?",o:["Sì: D = 0,02 ≤ 0,13","No: D = 0,02 > 0,13","No: perché le incertezze sono diverse","Non si può dire"],a:0,e:"D = |9,81 − 9,79| = 0,02 m/s² ≤ 0,08 + 0,05 = 0,13 m/s²."},
+{t:"Nel grafico (t², h) i punti sperimentali si dispongono su…",o:["una retta per l’origine di pendenza g/2","una retta per l’origine di pendenza 2g","un’iperbole","una retta orizzontale"],a:0,e:"h = ½·g·t²: h è direttamente proporzionale a t², con pendenza g/2."}],
+p2:[
+{t:"gP = 9,79 m/s² e t = 0,553 s. Calcola hcalc = ½·gP·t² (m).",a:1.497,tol:0.01,e:"hcalc = 0,5·9,79·0,3058 ≈ 1,497 m"},
+{t:"Con ΔgP = 0,05 m/s² (gP = 9,79), t = 0,553 s e Δt = 0,002 s: quanto vale εhcalc in %?",a:1.23,tol:0.06,e:"εgP = 0,05/9,79 = 0,51 %; 2εt = 2·0,36 = 0,72 %; somma ≈ 1,23 %."},
+{t:"Con hcalc = 1,497 m e hmetro = 1,500 m, calcola lo scarto percentuale δh (%).",a:0.2,tol:0.05,e:"D = 0,003 m; δh = 0,003/1,500 · 100 = 0,2 %."},
+{t:"Con Δhcalc = 0,018 m e Δhmetro = 0,002 m, i due valori (D = 0,003 m) sono compatibili?",o:["Sì: D = 0,003 ≤ 0,020","No: D > Δhmetro","No: devono coincidere esattamente","Sì, ma solo se δh < 0,1 %"],a:0,e:"Criterio prudenziale: D ≤ Δhcalc + Δhmetro = 0,020 m."},
+{t:"Nell’incertezza di hcalc (εgP = 0,51 %, εt = 0,36 %) quale contributo pesa di più?",o:["Quello di gP (0,51 %)","Quello del tempo, 2εt = 0,72 %","Sono uguali","Nessuno dei due"],a:1,e:"Il tempo compare al quadrato: contribuisce 2εt = 0,72 %, più di εgP."}],
+fin:[
+{t:"Che cosa significa che l’accelerazione di caduta è costante?",o:["La velocità è costante e lo spazio cresce linearmente","La velocità cresce linearmente nel tempo e lo spazio percorso con il quadrato del tempo","Velocità e spazio sono costanti","La velocità cresce con il quadrato del tempo"],a:1,e:"v = g·t e h = ½·g·t²: a costante significa variazioni di velocità uguali in tempi uguali."},
+{t:"Da quali ipotesi si ricava h = ½·g·t²?",o:["Partenza da fermo, accelerazione costante, resistenza dell’aria trascurabile","Velocità iniziale elevata e attrito costante","Massa molto grande e altezza minima","Moto uniforme e tempo nullo"],a:0,e:"La resistenza dell’aria diventa rilevante per oggetti leggeri, ampi o per cadute molto lunghe."},
+{t:"Perché nelle formule l’incertezza relativa del tempo compare moltiplicata per 2?",o:["Perché il timer è impreciso","Perché t compare al quadrato: ε(t²) ≈ 2εt","Perché si misura due volte","Perché g vale circa 10"],a:1,e:"Se t ha errore relativo ε, t² ha errore relativo ≈ 2ε."},
+{t:"Qual è la differenza tra scarto percentuale e incertezza sperimentale?",o:["Sono la stessa cosa","Lo scarto è la differenza misurata rispetto a un riferimento; l’incertezza è la stima di quanto la misura può essere indeterminata: si confronta D con la somma delle incertezze","Lo scarto è sempre minore dell’incertezza","L’incertezza si calcola solo con Phyphox"],a:1,e:"Se D ≤ Δx₁ + Δx₂ i risultati sono compatibili secondo il criterio adottato."}]};
+const st={tab:"p1",h:1.5,recs:{p1:[],p2:[]},y:0,tm:0,run:false,ball:false,done:{p1:{},p2:{},fin:{}}};
+const $=id=>document.getElementById(id);
+const fmt=(x,k)=>x.toFixed(k).replace(".",",");
+function build(){
+ $("nav").innerHTML=Object.keys(TABS).map(k=>`<button data-k="${k}" class="${k===st.tab?"on":""}">${TABS[k].name}</button>`).join("");
+ $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(st.run)return;st.tab=b.dataset.k;build()});
+ const T=TABS[st.tab],sim=st.tab!=="fin";
+ let h=`<section class="card"><h2>Obiettivi e teoria</h2><div class="grid2"><div><b>Obiettivi</b><ul>${T.goal.map(x=>`<li>${x}</li>`).join("")}</ul></div><div><b>Formule</b>${T.theory.map(x=>`<div class="formula">${x}</div>`).join("")}</div></div></section>`;
+ if(sim)h+=`<section class="card"><h2>Laboratorio virtuale</h2><p>${T.how}</p>
+ <canvas id="cv" width="900" height="320"></canvas>
+ <div class="ctl"><div><label>Altezza di rilascio (metro): <b id="vH">${fmt(st.h,2)} m</b></label><input type="range" id="sH" min="0.5" max="3" step="0.1" value="${st.h}"></div><button class="btn" id="go">⬇ Rilascia la sfera</button><button class="btn sec" id="clr">Cancella dati</button></div>
+ <div class="info"><span>Phyphox: gP = <b>${fmt(GP,2)} ± ${fmt(DGP,2)} m/s²</b></span><span>Δh = <b>0,002 m</b></span><span>Δt (G Ball) = <b>0,002 s</b></span></div>
+ <small>Per sicurezza, nell’esperienza reale scegli la massima altezza compatibile con le indicazioni del docente. Non salire su sedie o tavoli.</small></section>
+ <section class="card"><h2>Raccolta dati ed elaborazione</h2><div class="tw"><table id="tb"></table></div><div class="sum" id="sm"></div><canvas id="gr" width="460" height="290" style="max-width:520px;margin:12px auto 0"></canvas></section>`;
+ h+=`<section class="card"><h2>Esercizi e domande <span class="score" id="sc"></span></h2><div id="qs"></div></section>`;
+ $("main").innerHTML=h;
+ if(sim){$("sH").oninput=e=>{st.h=+e.target.value;$("vH").textContent=fmt(st.h,2)+" m";st.y=0;st.tm=0;st.ball=false;draw()};
+  $("go").onclick=run;$("clr").onclick=()=>{st.recs[st.tab]=[];upd()};upd()}
+ questions();
+}
+function upd(){draw();table();graph()}
+function draw(){
+ const c=$("cv");if(!c)return;const x=c.getContext("2d"),css=getComputedStyle(document.documentElement),ink=css.getPropertyValue("--ink");
+ x.clearRect(0,0,900,320);const G=300,h=st.h,yb=G-9-(st.ball?(h-st.y):h)*SC;
+ x.fillStyle="#6f8aa5";x.fillRect(40,G,820,10);x.fillStyle="#3a5875";x.fillRect(240,G-6,80,6);x.fillStyle=ink;x.font="11px sans-serif";x.fillText("G Ball (sensore)",235,G+24);
+ // ruler
+ x.fillStyle="#f2c94c";x.fillRect(RX-10,G-3*SC,20,3*SC);x.fillStyle="#222";x.font="10px sans-serif";
+ for(let i=0;i<=30;i++){const y=G-i*0.1*SC;x.fillRect(RX+(i%5?-2:-10),y,i%5?4:10,1);if(i%5==0)x.fillText(fmt(i*0.1,1),RX-40+(i%10?0:0),y+3)}
+ // release height marker
+ x.strokeStyle="#d6453d";x.setLineDash([5,4]);x.beginPath();x.moveTo(RX+12,G-h*SC);x.lineTo(300,G-h*SC);x.stroke();x.setLineDash([]);
+ x.fillStyle="#d6453d";x.font="bold 12px sans-serif";x.fillText("h = "+fmt(h,2)+" m",RX+22,G-h*SC-6);
+ // ball
+ const bx=280,by=st.ball?G-9-(h-st.y)*SC:G-9-h*SC;
+ const gr=x.createRadialGradient(bx-3,by-3,2,bx,by,10);gr.addColorStop(0,"#9fe3ff");gr.addColorStop(1,"#2b86c5");x.fillStyle=gr;x.beginPath();x.arc(bx,by,9,0,7);x.fill();
+ if(st.ball){x.strokeStyle="rgba(43,134,197,.35)";x.lineWidth=3;x.beginPath();x.moveTo(bx,G-9-h*SC);x.lineTo(bx,by);x.stroke();x.lineWidth=1}
+ // timer
+ x.fillStyle="#12202e";x.fillRect(400,G-70,110,34);x.fillStyle="#6dff9c";x.font="bold 20px monospace";x.fillText(fmt(st.tm,3)+" s",408,G-46);x.fillStyle=ink;x.font="11px sans-serif";x.fillText("timer G Ball",410,G-76);
+ // phone
+ x.fillStyle="#222";x.fillRect(620,G-150,90,150);x.fillStyle="#12202e";x.fillRect(626,G-142,78,130);x.fillStyle="#6dff9c";x.font="bold 11px sans-serif";x.fillText("Phyphox",636,G-122);x.fillText("g = "+fmt(GP,2),632,G-96);x.fillText("± "+fmt(DGP,2)+" m/s²",632,G-80);
+ x.fillStyle=ink;x.font="11px sans-serif";x.fillText("smartphone",636,G+24);
+}
+function run(){
+ if(st.run)return;st.run=true;$("go").disabled=true;st.ball=true;st.tm=0;
+ const h=st.h,tt=Math.sqrt(2*h/GT)*(1+0.0015*h),gl=2*h/(tt*tt),t0=performance.now(),SLOW=0.5;
+ (function f(now){const t=Math.min(tt,(now-t0)/1000*SLOW);st.y=.5*gl*t*t;st.tm=t;draw();
+  if(t<tt)requestAnimationFrame(f);else{
+   const meas=Math.round((tt+gauss()*0.7)*1000)/1000;st.tm=meas;
+   st.recs[st.tab].push({h,t:meas});st.run=false;$("go").disabled=false;
+   setTimeout(()=>{st.ball=false;st.y=0;upd()},500);upd()}
+ })(t0);
+}
+function rows(){return st.recs[st.tab].map(r=>{const{h,t}=r;
+ if(st.tab==="p1"){const g=2*h/t/t,eh=DH/h,et=DT/t,eg=eh+2*et;return{c:[fmt(h,3),fmt(t,3),fmt(g,2),fmt(eh*100,2),fmt(et*100,2),fmt(eg*100,2),fmt(g*eg,2)],x:t*t,y:h,g,dg:g*eg}}
+ const hc=.5*GP*t*t,eg=DGP/GP,et=DT/t,eh=eg+2*et,dh=hc*eh,D=Math.abs(hc-h),ok=D<=dh+DH;
+ return{c:[fmt(h,3),fmt(t,3),fmt(hc,3),fmt(eh*100,2),fmt(dh,3),fmt(D,3),fmt(D/h*100,2),ok?"✔":"✘"],x:h,y:hc,ok,eg,et,D}})}
+function table(){const R=rows(),T=TABS[st.tab],sm=$("sm");
+ $("tb").innerHTML="<tr><th>#</th>"+T.cols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+R.map((r,i)=>`<tr><td>${i+1}</td>${r.c.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("");
+ if(!R.length){sm.style.color="var(--mut)";sm.textContent="Nessuna misura: premi “Rilascia la sfera”.";return}
+ sm.style.color="";const n=R.length;
+ if(st.tab==="p1"){const g=R.reduce((a,r)=>a+r.g,0)/n,dg=R.reduce((a,r)=>a+r.dg,0)/n,D=Math.abs(g-GP),ok=D<=dg+DGP;
+  sm.innerHTML=`gG = (${fmt(g,2)} ± ${fmt(dg,2)}) m/s²  ·  gP = (${fmt(GP,2)} ± ${fmt(DGP,2)}) m/s²<small>Scarto D = ${fmt(D,2)} m/s² · δg = ${fmt(D/GP*100,2)} % · ${ok?"✔ compatibili":"✘ non compatibili"} (D ≤ ΔgG + ΔgP = ${fmt(dg+DGP,2)})</small>`}
+ else{const k=R.filter(r=>r.ok).length,eg=R.reduce((a,r)=>a+r.eg,0)/n,et2=R.reduce((a,r)=>a+2*r.et,0)/n;
+  sm.innerHTML=`Prove compatibili: ${k} su ${n}<small>Contributo medio di gP: ${fmt(eg*100,2)} % · contributo medio del tempo (2εt): ${fmt(et2*100,2)} % → pesa di più ${eg>et2?"g":"t"}</small>`}}
+function graph(){
+ const c=$("gr");if(!c)return;const x=c.getContext("2d"),css=getComputedStyle(document.documentElement),ink=css.getPropertyValue("--ink"),mut=css.getPropertyValue("--mut"),acc=css.getPropertyValue("--acc");
+ const W=460,Hh=290,m=46;x.clearRect(0,0,W,Hh);const R=rows(),p1=st.tab==="p1";
+ const mx=Math.max(...R.map(r=>r.x),p1?0.4:3)*1.15,my=Math.max(...R.map(r=>r.y),p1?3:3)*1.15;
+ const X=v=>m+v/mx*(W-m-14),Y=v=>Hh-m-v/my*(Hh-m-14);
+ x.strokeStyle=mut;x.fillStyle=mut;x.font="10px sans-serif";x.lineWidth=.5;
+ for(let i=0;i<=5;i++){const gx=X(mx*i/5),gy=Y(my*i/5);x.beginPath();x.moveTo(gx,Y(0));x.lineTo(gx,Y(my));x.moveTo(X(0),gy);x.lineTo(X(mx),gy);x.stroke();x.fillText((mx*i/5).toFixed(2),gx-10,Hh-m+14);x.fillText((my*i/5).toFixed(2),4,gy+3)}
+ x.strokeStyle=ink;x.lineWidth=1.5;x.beginPath();x.moveTo(X(0),Y(my));x.lineTo(X(0),Y(0));x.lineTo(X(mx),Y(0));x.stroke();
+ x.fillStyle=ink;x.font="bold 11px sans-serif";x.fillText(p1?"t² (s²)":"hmetro (m)",W-90,Hh-8);x.fillText(p1?"h (m)":"hcalc (m)",6,12);
+ x.strokeStyle="#d6453d";x.lineWidth=2;x.beginPath();
+ if(p1){if(R.length){const k=R.reduce((a,r)=>a+r.x*r.y,0)/R.reduce((a,r)=>a+r.x*r.x,0);x.moveTo(X(0),Y(0));x.lineTo(X(mx),Y(Math.min(k*mx,my)));x.stroke();
+   x.fillStyle="#d6453d";x.fillText("pendenza = "+fmt(k,2)+" → g = 2·pend. = "+fmt(2*k,2)+" m/s²",m+10,24)}}
+ else{x.setLineDash([6,4]);x.moveTo(X(0),Y(0));x.lineTo(X(Math.min(mx,my)),Y(Math.min(mx,my)));x.stroke();x.setLineDash([]);x.fillStyle="#d6453d";x.fillText("hcalc = hmetro",m+10,24)}
+ R.forEach(r=>{x.fillStyle=acc;x.beginPath();x.arc(X(r.x),Y(r.y),5,0,7);x.fill()});}
+function questions(){const l=st.tab,box=$("qs");box.innerHTML="";
+ QS[l].forEach((q,i)=>{const d=document.createElement("div");d.className="q";
+  d.innerHTML=`<p>${i+1}. ${q.t}</p>`+(q.o?q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join(""):`<input type="text" inputmode="decimal" placeholder="risposta">`)+`<div><button class="btn sec" style="margin-top:8px;padding:5px 14px">Verifica</button></div><div class="fb"></div>`;
+  d.querySelector("button").onclick=()=>{let ok;
+   if(q.o){const r=d.querySelector("input:checked");if(!r)return;ok=+r.value===q.a}
+   else{const v=parseFloat(d.querySelector("input").value.replace(",","."));if(isNaN(v))return;ok=Math.abs(v-q.a)<=q.tol}
+   const f=d.querySelector(".fb");f.className="fb "+(ok?"ok":"ko");f.textContent=(ok?"✔ Corretto! ":"✘ Non ancora. ")+q.e;st.done[l][i]=ok;score()};
+  box.appendChild(d)});score()}
+function score(){const l=st.tab;$("sc").textContent=Object.values(st.done[l]).filter(Boolean).length+" / "+QS[l].length}
+build();
+</script></body></html>
